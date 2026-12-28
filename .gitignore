@@ -2,6 +2,7 @@
 /public/
 /resources/
 hugo_stats.json
+hide
 
 # OS
 .DS_Store
