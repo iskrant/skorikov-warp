@@ -1,12 +1,12 @@
-const { chromium } = require('playwright');
+const { base, launch } = require('./gallery-site.cjs');
 const assert = require('node:assert/strict');
 
 (async () => {
-    const browser = await chromium.launch({ executablePath: '/snap/bin/chromium', args: ['--no-sandbox', '--no-proxy-server'] });
+    const browser = await launch();
     try {
         const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
         await page.route('**/mc.yandex.ru/**', route => route.abort());
-        await page.goto('http://gallery.skorikov.su/');
+        await page.goto(base.href);
         const item = page.locator('.gallery-item').first();
         await item.tap();
         await page.locator('#lightbox-image').evaluate(img => img.decode());
@@ -37,7 +37,7 @@ const assert = require('node:assert/strict');
             }, deltaY);
             assert.equal(cancelled, true, 'Handled touch must cancel the subsequent compatibility click');
             assert.equal(await page.locator('#lightbox').getAttribute('aria-hidden'), 'true');
-            assert.equal(new URL(page.url()).pathname, '/');
+            assert.equal(new URL(page.url()).pathname, base.pathname);
             await item.tap();
         }
         console.log('PASS mobile backdrop tap, vertical swipes, compatibility-click cancellation and reopening');

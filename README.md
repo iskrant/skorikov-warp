@@ -1,11 +1,8 @@
 # Галерея Скорикова Игоря Андреевича
 
-Сайт: https://skorikov.su/ · GitHub Pages: https://skorikov-igor.github.io/
+[Основной сайт](https://skorikov.su/) · [Зеркало проекта](https://iskrant.github.io/skorikov-warp/) · [Зеркало художника](https://skorikov-igor.github.io/)
 
-Локальный `git push origin master` отправляет изменения одновременно в
-`iskrant/skorikov-warp` и `skorikov-igor/skorikov-igor.github.io`. После push
-сайт Pages автоматически пересобирается. Резервная проверка синхронизации
-выполняется один раз в сутки в 03:17 UTC.
+Основной сайт публикуется отдельно. Перед отправкой исходников проверьте адреса командой `git remote get-url --push --all origin`. Порядок выпуска и отката описан в разделе [Публикация](#публикация).
 
 Для работы со служебными документами и доступами после клонирования см.
 [PRIVATE.md](PRIVATE.md): запуск `./scripts/codex` подготавливает окружение
@@ -37,37 +34,9 @@
 
 ## Установка и настройка
 
-### 1. Создание репозитория на GitHub
+### Установка Hugo
 
-1. Создайте новый публичный репозиторий на GitHub (например, `skorikov-gallery`)
-2. Не добавляйте README, .gitignore или лицензию при создании
-
-### 2. Загрузка кода
-
-Загрузите этот код в ваш репозиторий:
-
-```bash
-cd /путь/к/этой/папке
-git remote add origin https://github.com/YOUR_USERNAME/skorikov-gallery.git
-git branch -M main
-git push -u origin main
-```
-
-### 3. Настройка GitHub Pages
-
-1. В настройках репозитория перейдите в раздел `Pages`
-2. В разделе `Source` выберите `GitHub Actions`
-3. Обновите `baseURL` в файле `hugo.toml`:
-   ```toml
-   baseURL = 'https://YOUR_USERNAME.github.io/skorikov-gallery'
-   ```
-4. Сделайте commit и push - сайт автоматически задеплоится
-
-📋 **Подробные инструкции по деплою см. в файле [DEPLOYMENT.md](DEPLOYMENT.md)**
-
-### 2. Установка Hugo
-
-Убедитесь, что у вас установлен Hugo Extended версии 0.110.0 или выше:
+В GitHub Actions используется Hugo Extended 0.148.0. Для воспроизведения сборки используйте версию из [workflow](.github/workflows/hugo.yml).
 
 ```bash
 # Ubuntu/Debian
@@ -80,7 +49,7 @@ brew install hugo
 winget install Hugo.Hugo.Extended
 ```
 
-### 3. Добавление изображений
+### Добавление изображений
 
 Поместите все изображения картин в папку `assets/images/`:
 
@@ -95,7 +64,7 @@ assets/
 
 Поддерживаемые форматы: JPG, JPEG, PNG, GIF, WEBP
 
-### 4. Локальная разработка
+### Локальная разработка
 
 ```bash
 hugo server -D
@@ -103,20 +72,35 @@ hugo server -D
 
 Сайт будет доступен по адресу `http://localhost:1313`
 
-### 5. Деплой на GitHub Pages
+## Публикация
 
-1. Создайте новый репозиторий на GitHub
-2. Загрузите код:
-   ```bash
-   git remote add origin https://github.com/YOUR_USERNAME/skorikov-gallery.git
-   git branch -M main
-   git push -u origin main
-   ```
-3. В настройках репозитория включите GitHub Pages с источником "GitHub Actions"
-4. Обновите `baseURL` в файле `hugo.toml`:
-   ```toml
-   baseURL = 'https://YOUR_USERNAME.github.io/skorikov-gallery'
-   ```
+| Адрес | Репозиторий и ветка | Как обновляется |
+| --- | --- | --- |
+| [skorikov.su](https://skorikov.su/) | `iskrant/skorikov.github.io`, `main` | Отдельный коммит готовых файлов сайта |
+| [Зеркало проекта](https://iskrant.github.io/skorikov-warp/) | `iskrant/skorikov-warp`, `master` | GitHub Actions собирает сайт с подписями и публикует в `gh-pages` |
+| [Зеркало художника](https://skorikov-igor.github.io/) | `skorikov-igor/skorikov-igor.github.io`, `master` | Своя сборка Pages. [Синхронизация](.github/workflows/mirror.yml) по расписанию или вручную |
+
+### Выпуск на основном домене
+
+1. Отправьте исходники в `master` проекта. Дождитесь успешной сборки и выполните `git fetch origin gh-pages`. Сверьте SHA в комментарии `release` на обеих страницах зеркала с `git rev-parse HEAD`.
+2. В отдельной чистой копии этого коммита замените каждую картину в `assets/images/` её подписанной версией из `origin/gh-pages:images/` с тем же именем. Исключите миниатюры и оформление. При несовпадении набора работ остановите выпуск. Не наносите подпись повторно.
+3. Из этой копии запустите `HUGO_RELEASE_COMMIT=$(git rev-parse HEAD) sh scripts/build-site --minify --baseURL https://skorikov.su/ --destination public` в Bash с пустым каталогом назначения. Рабочий каталог обычной сборки может содержать старые файлы. Проверьте релиз локально.
+4. В свежей копии `iskrant/skorikov.github.io` запишите текущий SHA ветки `main`. Перенесите содержимое сборки поверх сайта, сохранив `CNAME`, `.nojekyll`, `.well-known/` и прежние адреса картин. Проверьте список изменений и опубликуйте одним коммитом без принудительного push.
+5. Дождитесь успешного деплоя Pages. Сверьте SHA исходников, число картин и работу обеих языковых версий на самом домене. SHA коммита публикации и SHA исходников различаются.
+
+### Проверка
+
+Для браузерных тестов нужны Node.js, Playwright и Chromium. Задайте `CHROMIUM_PATH` для нестандартного пути. По умолчанию тесты открывают основной сайт. Для локальной проверки раздайте готовую сборку по HTTP и задайте `SITE_URL`, например `http://127.0.0.1:8000`. Для проверки зеркала укажите полный адрес с подкаталогом.
+
+```sh
+node tests/gallery-browser.cjs
+node tests/gallery-touch.cjs
+node tests/gallery-cache.cjs
+```
+
+### Откат основного сайта
+
+В чистой копии **iskrant/skorikov.github.io** обновите `main` командой `git pull --ff-only origin main` и проверьте историю. Если отменяемый релиз последний, выполните `git revert --no-edit <SHA-коммита-публикации>`, затем `git push origin main`. При более новых изменениях сначала проверьте, какие файлы затронет отмена. После деплоя сверьте старую метку `release` и проверьте галерею.
 
 ## Настройка контактной информации
 
@@ -130,19 +114,6 @@ hugo server -D
   email = "skorikov.igor@gmail.com"
   telegram = "@Igor_Skorikov"
 ```
-
-## Управление галереей
-
-### Добавление новых изображений
-
-1. Поместите изображения в папку `assets/images/`
-2. Выполните коммит и пуш изменений
-3. Сайт автоматически пересоберется и обновится
-
-### Удаление изображений
-
-1. Удалите изображения из папки `assets/images/`
-2. Выполните коммит и пуш изменений
 
 ## Навигация
 

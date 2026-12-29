@@ -14,8 +14,6 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
-
-
 defaults:
   run:
     shell: bash
@@ -78,6 +76,10 @@ jobs:
             base_url="${base_url}${repository}/"
           fi
           sh scripts/build-site --gc --minify --baseURL "$base_url"
+          for page in public/index.html public/en/index.html; do
+            grep -Fq "release: commit=$GITHUB_SHA " "$page"
+            grep -Fq 'gallery-item' "$page"
+          done
 
       - name: Upload artist Pages artifact
         if: github.repository == 'skorikov-igor/skorikov-igor.github.io'
@@ -90,35 +92,22 @@ jobs:
         id: pages-deployment
         uses: actions/deploy-pages@v4
 
-      - name: Deploy to GitHub Pages
+      - name: Publish project mirror to gh-pages
         if: github.repository != 'skorikov-igor/skorikov-igor.github.io'
         run: |
-          # Configure git
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-
-          # Configure remote URL with token
-          git remote set-url origin https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
-
-          # Create gh-pages branch if it doesn't exist
-          git checkout --orphan gh-pages
-
-          # Remove all files except public
-          find . -maxdepth 1 ! -name 'public' ! -name '.git' ! -name '.' -exec rm -rf {} + 2>/dev/null || true
-
-          # Move contents of public to root
-          if [ -d "public" ]; then
-            mv public/* . 2>/dev/null || true
-            mv public/.* . 2>/dev/null || true
-            rmdir public 2>/dev/null || true
+          pages="$RUNNER_TEMP/pages"
+          if git show-ref --verify --quiet refs/remotes/origin/gh-pages; then
+            git worktree add --detach --no-checkout "$pages" origin/gh-pages
+          else
+            git worktree add --orphan -b gh-pages "$pages"
           fi
-
-          # Create .nojekyll file
+          cp -a public/. "$pages/"
+          cd "$pages"
           touch .nojekyll
-
-          # Add and commit
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -m "Deploy site - $(date)" || exit 0
-
-          # Push to gh-pages branch
-          git push --force origin gh-pages
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish gallery $GITHUB_SHA"
+            git push origin HEAD:refs/heads/gh-pages
+          fi

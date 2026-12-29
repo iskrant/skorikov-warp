@@ -1,27 +1,26 @@
 // Run after Hugo build: NODE_PATH=<playwright install>/node_modules node tests/gallery-browser.cjs
-const { chromium } = require('playwright');
+const { base, launch } = require('./gallery-site.cjs');
 const assert = require('node:assert/strict');
 
 (async () => {
-    const browser = await chromium.launch({
-        executablePath: process.env.CHROMIUM_PATH || '/snap/bin/chromium',
-        headless: true,
-        args: ['--no-sandbox', '--no-proxy-server'],
-    });
+    const browser = await launch();
     try {
-        const context = await browser.newContext({ ignoreHTTPSErrors: true });
+        const context = await browser.newContext();
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
         await page.route('**/mc.yandex.ru/**', route => route.abort());
-        const base = process.env.SITE_URL || 'https://gallery.skorikov.su';
-        await page.goto(`${base}/en/`);
-        const html = await page.content();
-        assert.match(html, /<!-- release: commit=[a-f0-9]{40}(?:-dirty)? built_at=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z -->/);
-        assert.equal(await page.locator('.lang-link').getAttribute('href'), '/');
+        const en = new URL('en/', base);
+        const canonical = ['localhost', '127.0.0.1', '[::1]'].includes(base.hostname)
+            ? new URL('https://skorikov.su/') : base;
+        const release = /<!-- release: commit=[a-f0-9]{40}(?:-dirty)? built_at=\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z -->/;
+        await page.goto(en.href);
+        const marker = (await page.content()).match(release)?.[0];
+        assert.ok(marker, 'Missing release marker');
+        assert.equal(await page.locator('.lang-link').getAttribute('href'), base.pathname);
         assert.match(await page.locator('.gallery-item img').first().getAttribute('alt'), /^Painting /);
-        assert.equal(await page.locator('link[hreflang="ru-ru"]').getAttribute('href'), 'https://skorikov.su/');
-        assert.equal(await page.locator('link[hreflang="en-us"]').getAttribute('href'), 'https://skorikov.su/en/');
+        assert.equal(await page.locator('link[hreflang="ru-ru"]').getAttribute('href'), canonical.href);
+        assert.equal(await page.locator('link[hreflang="en-us"]').getAttribute('href'), new URL('en/', canonical).href);
         assert.equal(await page.title(), 'Igor Skorikov - Gallery');
         for (const img of await page.locator('.gallery-item img').all()) {
             assert.ok(Number(await img.getAttribute('width')) > 0);
@@ -136,15 +135,18 @@ const assert = require('node:assert/strict');
 
         await page.locator('.lang-link').click();
         assert.match(await page.locator('.gallery-item img').first().getAttribute('alt'), /^Картина /);
-        assert.equal(await page.locator('.lang-link').getAttribute('href'), '/en/');
+        assert.equal(await page.locator('.lang-link').getAttribute('href'), en.pathname);
+        assert.equal((await page.content()).match(release)?.[0], marker);
+        assert.deepEqual(await links(), order);
+        console.log(base.href, marker, order.length, 'paintings on both pages');
         assert.deepEqual(errors, []);
         console.log('PASS Russian return route and no JavaScript exceptions');
 
-        const plain = await browser.newContext({ ignoreHTTPSErrors: true, javaScriptEnabled: false });
+        const plain = await browser.newContext({ javaScriptEnabled: false });
         const plainPage = await plain.newPage();
         await plainPage.route('**/mc.yandex.ru/**', route => route.abort());
-        for (const path of ['/', '/en/']) {
-            await plainPage.goto(base + path);
+        for (const url of [base, en]) {
+            await plainPage.goto(url.href);
             const first = plainPage.locator('.gallery-item').first();
             const href = await first.getAttribute('href');
             await first.click();
