@@ -12,6 +12,8 @@ body {
 }
 
 header {
+    /* The phone image occupies its unscaled width but extends below the header. */
+    overflow-x: clip;
     background: linear-gradient(135deg, #000000 0%, #37393a 100%);
     color: white;
     padding: 2rem 0;

@@ -35,13 +35,9 @@ class Gallery {
 
     collectImages() {
         this.galleryItems.forEach((item, index) => {
-            const fullImage = item.getAttribute('data-full');
-            const title = item.getAttribute('data-title') || '';
-
-            // Store both image source and title for quick access
             this.images.push({
-                src: fullImage,
-                title: Gallery.cleanFilenameToTitle(title)
+                src: item.getAttribute('href'),
+                title: Gallery.cleanFilenameToTitle(item.dataset.title)
             });
 
             item.addEventListener('click', (event) => {
@@ -94,7 +90,7 @@ class Gallery {
             const rect = this.lightboxImage.getBoundingClientRect();
             const clickX = e.clientX - rect.left;
             this.debug('Click navigation triggered:', clickX < rect.width / 2 ? 'previous' : 'next');
-            clickX < rect.width / 2 ? this.showPrevious() : this.showNext();
+            this.navigate(clickX < rect.width / 2 ? -1 : 1);
         });
 
         // Keyboard navigation
@@ -108,10 +104,10 @@ class Gallery {
                     this.closeLightbox();
                     break;
                 case 'ArrowLeft':
-                    this.showPrevious();
+                    this.navigate(-1);
                     break;
                 case 'ArrowRight':
-                    this.showNext();
+                    this.navigate(1);
                     break;
             }
         });
@@ -372,7 +368,7 @@ if (isPanning) {
                         // Tap on image - navigate
                         const rect = this.lightboxImage.getBoundingClientRect();
                         const tapX = endX - rect.left;
-                        const direction = tapX < rect.width / 2 ? 'previous' : 'next';
+                        const direction = tapX < rect.width / 2 ? -1 : 1;
                         this.debug('TouchEnd - Tap on image, navigating:', direction);
 
                         // Set flag to prevent double navigation from subsequent click event
@@ -381,7 +377,7 @@ if (isPanning) {
                             this.touchNavigated = false;
                         }, 100); // Reset after 100ms
 
-                        tapX < rect.width / 2 ? this.showPrevious() : this.showNext();
+                        this.navigate(direction);
                     }
                 } else if (hasMoved && distance > 80) {
                     // Handle swipe (increased threshold for more deliberate gestures)
@@ -398,13 +394,7 @@ if (isPanning) {
                             this.touchNavigated = false;
                         }, 100); // Reset after 100ms
 
-                        if (deltaX > 0) {
-                            this.debug('TouchEnd - Horizontal swipe RIGHT, going to previous');
-                            this.showPrevious(); // Swipe right
-                        } else {
-                            this.debug('TouchEnd - Horizontal swipe LEFT, going to next');
-                            this.showNext(); // Swipe left
-                        }
+                        this.navigate(deltaX > 0 ? -1 : 1);
                     }
                     // Vertical swipe down
                     else if (deltaY > minSwipeDistance && Math.abs(deltaY) > Math.abs(deltaX)) {
@@ -492,29 +482,12 @@ if (isPanning) {
         this.touchNavigated = false;
     }
 
-    showPrevious() {
-        this.currentIndex = this.currentIndex > 0 ? this.currentIndex - 1 : this.images.length - 1;
+    navigate(step) {
+        const count = this.images.length;
+        this.currentIndex = (this.currentIndex + step + count) % count;
         this.lightboxImage.src = this.images[this.currentIndex].src;
-
-        // Update title for new image
         this.updateTitle();
-
-        // Smart scaling for images
         this.scaleImage();
-
-        this.preloadAdjacentImages();
-    }
-
-    showNext() {
-        this.currentIndex = this.currentIndex < this.images.length - 1 ? this.currentIndex + 1 : 0;
-        this.lightboxImage.src = this.images[this.currentIndex].src;
-
-        // Update title for new image
-        this.updateTitle();
-
-        // Smart scaling for images
-        this.scaleImage();
-
         this.preloadAdjacentImages();
     }
 
@@ -586,19 +559,6 @@ if (isPanning) {
     }
 
     /**
-     * Extracts filename from URL
-     * @param {string} url - The image URL
-     * @returns {string} - The filename
-     */
-    extractFilenameFromUrl(url) {
-        if (!url) return '';
-        // Handle URL-encoded characters and extract filename
-        const decodedUrl = decodeURIComponent(url);
-        const parts = decodedUrl.split('/');
-        return parts[parts.length - 1] || '';
-    }
-
-    /**
      * Utility function to clean filenames into human-readable titles
      * @param {string} filename - The filename to clean
      * @returns {string} - The cleaned, human-readable title
@@ -634,40 +594,3 @@ if (isPanning) {
 document.addEventListener('DOMContentLoaded', () => {
     new Gallery();
 });
-
-// Add loading animation and masonry enhancement
-document.addEventListener('DOMContentLoaded', () => {
-    const images = document.querySelectorAll('.gallery-item img');
-    const container = document.querySelector('.gallery-container');
-
-    // Enhanced masonry layout
-    function initMasonry() {
-        if (window.innerWidth > 768) {
-            // For desktop, ensure proper column breaks
-            const items = document.querySelectorAll('.gallery-item');
-            items.forEach(item => {
-                item.style.breakInside = 'avoid';
-                item.style.pageBreakInside = 'avoid';
-            });
-        }
-    }
-
-    // Initialize masonry
-    initMasonry();
-
-    // Re-initialize on window resize
-    window.addEventListener('resize', initMasonry);
-
-    // Image loading
-    images.forEach(img => {
-        img.addEventListener('load', () => {
-            img.style.opacity = '1';
-            // Trigger masonry recalculation after image load
-            setTimeout(() => {
-                initMasonry();
-            }, 10);
-        });
-    });
-});
-
-// version 21.07.2025 17:20 - Fixed double page flips by preventing click events after touch navigation

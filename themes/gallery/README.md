@@ -41,7 +41,7 @@ title.replace(/\s+\d+х\d+$/i, '')
 - Removes dimension patterns at the end of filenames
 - **Examples**: 
   - `"Август 90х110"` → `"Август"`
-  - `"Portrait 1920x1080"` → `"Portrait"`
+  - `"Portrait 1920х1080"` → `"Portrait"`
 
 #### 3. Underscore to Space Conversion
 ```javascript
@@ -73,67 +73,27 @@ title.replace(/\s+/g, ' ').trim()
 | `LIS_3580.JPG` | `3580` |
 | `Август 90х110.jpg` | `Август` |
 | `Автопортрет 74х64.jpg` | `Автопортрет` |
-| `my_beautiful_painting_1920x1080.png` | `my beautiful painting` |
+| `my_beautiful_painting 1920х1080.png` | `my beautiful painting` |
 | `Portrait_of_Artist.jpeg` | `Portrait of Artist` |
 
 ## Configuration
 
-### Enabling/Disabling Titles
+### Thumbnail links and titles
 
-The title system is controlled by the `data-title` attribute in the HTML template.
+Both layouts use [the same grid](layouts/partials/gallery-grid.html). The link opens the full image with or without JavaScript. The lightbox uses the cleaned title for its caption and image alt text.
 
-#### Current Implementation (Enabled)
 ```html
-<!-- In themes/gallery/layouts/index.html -->
-<div class="gallery-item" 
-     data-index="{{ $index }}" 
-     data-full="{{ $image.RelPermalink }}" 
-     data-title="{{ $image.Name }}">
+<a class="gallery-item" href="{{ $image.RelPermalink }}" data-title="{{ $image.Name }}">
+    <img src="{{ $thumb.RelPermalink }}" alt="{{ i18n "painting_alt" }} {{ add $index 1 }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="lazy">
+</a>
 ```
 
-#### To Disable Titles
-Remove or comment out the `data-title` attribute:
-```html
-<div class="gallery-item" 
-     data-index="{{ $index }}" 
-     data-full="{{ $image.RelPermalink }}">
-     <!-- data-title="{{ $image.Name }}" -->
-```
+To hide captions while keeping the image alt text, add `.lightbox-title { display: none; }` to [gallery.css](static/css/gallery.css).
 
 ### Customizing Title Cleaning
 
 To modify the title cleaning logic, edit the `cleanFilenameToTitle()` function in:
 - `themes/gallery/static/js/gallery.js`
-
-#### Example: Adding Custom Pattern Removal
-```javascript
-static cleanFilenameToTitle(filename) {
-    if (!filename) return '';
-    
-    let title = filename;
-    
-    // Remove file extension
-    title = title.replace(/\.\w+$/, '');
-    
-    // Remove size patterns
-    title = title.replace(/\s+\d+х\d+$/i, '');
-    
-    // YOUR CUSTOM RULES HERE
-    // Example: Remove "ARTWORK_" prefix
-    title = title.replace(/^ARTWORK_/i, '');
-    
-    // Convert underscores to spaces
-    title = title.replace(/_/g, ' ');
-    
-    // Remove LIS prefix
-    title = title.replace(/^LIS\s+/i, '');
-    
-    // Clean up whitespace
-    title = title.replace(/\s+/g, ' ').trim();
-    
-    return title;
-}
-```
 
 ## File Structure
 
@@ -142,8 +102,9 @@ themes/gallery/
 ├── layouts/
 │   ├── _default/
 │   │   ├── baseof.html          # Base template with lightbox structure
-│   │   └── gallery.html         # Gallery grid template (legacy)
-│   └── index.html               # Main gallery template with data-title
+│   │   └── gallery.html         # Gallery layout
+│   ├── partials/gallery-grid.html # Shared thumbnail links and titles
+│   └── index.html               # Home layout
 ├── static/
 │   ├── css/
 │   │   └── gallery.css          # Lightbox title styling
@@ -189,7 +150,7 @@ themes/gallery/
 
 #### `updateTitle()`
 - Updates title text during navigation
-- Called automatically by `showNext()` and `showPrevious()`
+- Called on opening a painting and when navigating between paintings
 
 ## Browser Support
 
