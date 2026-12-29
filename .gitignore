@@ -49,3 +49,6 @@ codex-age-key.txt
 *.key
 .env
 .env.*
+
+# Signed exhibition export, supplied separately
+/static/exhibitions/2026-10/

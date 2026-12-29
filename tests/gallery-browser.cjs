@@ -28,6 +28,28 @@ const assert = require('node:assert/strict');
         }
         console.log('PASS language links, SEO, translations, thumbnail dimensions');
 
+        if (process.env.CHECK_EXHIBITION) {
+            for (const [path, lang] of [['', 'ru'], ['en/', 'en']]) {
+                await page.goto(new URL(path, base).href);
+                const link = page.locator('a.exhibition');
+                const suffix = lang === 'en' ? '?lang=en' : '';
+                const hall = new URL('exhibitions/2026-10/', base).pathname;
+                assert.equal(await link.getAttribute('href'), hall + suffix);
+                await link.locator('img').evaluate(img => img.decode());
+                assert.equal(await page.locator('.gallery-item').count(), 78);
+                assert.equal(await page.evaluate(() => performance.getEntriesByType('resource')
+                    .some(r => /gallery[.](glb|json)|\/art\//.test(r.name))), false);
+                await link.focus();
+                await page.keyboard.press('Enter');
+                await page.waitForSelector('#view, #list[open]');
+                assert.equal(await page.locator('html').getAttribute('lang'), lang);
+                assert.equal(await page.locator('article').count(), 50);
+                await page.locator('.home:visible').last().click();
+                await page.waitForURL(new URL(path, base).href);
+            }
+            console.log('PASS exhibition entrance, language and return links');
+        }
+
         const cards = page.locator('.gallery-item');
         const links = () => cards.evaluateAll(items => items.map(item => item.href));
         const order = await links();

@@ -53,3 +53,9 @@ other = """Igor Andreevich Skorikov is a painter and member of the Union of Arti
 The artist's favorite genre is still life - a genre that allows presenting an abstract, philosophical view of the world, time, nature, and human life. The choice of objects is never accidental; building an imagery system, the artist speaks about the world, about time, about life. Each painting is a reflection through contemplation, sometimes filled with tragic notes. The main characters of still lifes - objects - have lost their bright shine, accumulated dents and scratches, acquiring a biography. Compositions are built into mise-en-scènes, unfolding stories of human existence.
 
 Having passed the seduction of 'realism' of the image and simple viewing, the attentive viewer is immersed in their own experiences and contemplation." © Natalia Bakina, art historian."""
+
+[exhibition_date]
+other = "Solo exhibition · October 2026"
+
+[exhibition_enter]
+other = "Enter the 3D exhibition"

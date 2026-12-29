@@ -77,6 +77,13 @@
     </header>
 
     <main>
+        {{ if and (fileExists "static/exhibitions/2026-10/index.html") (fileExists "static/exhibitions/2026-10/preview.jpg") }}
+        <a class="exhibition" href="{{ "exhibitions/2026-10/" | relURL }}{{ if eq .Site.Language.Lang "en" }}?lang=en{{ end }}">
+            <img src="{{ "exhibitions/2026-10/preview.jpg" | relURL }}" width="1800" height="450" alt="">
+            <span>{{ i18n "exhibition_date" }}</span>
+            <strong>{{ i18n "exhibition_enter" }} <span aria-hidden="true">→</span></strong>
+        </a>
+        {{ end }}
         {{ block "main" . }}{{ end }}
     </main>
 
