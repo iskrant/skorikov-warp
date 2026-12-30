@@ -1,0 +1,332 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    --gap: clamp(10px, 1vw, 16px);
+    font: 1rem/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #eeeae2;
+    background: #1d1d1c;
+}
+
+header, main, footer {
+    width: min(94%, 1400px);
+    margin-inline: auto;
+}
+
+header, nav, .exhibition, .footer-content, .social-icons {
+    display: flex;
+    align-items: center;
+}
+
+header {
+    justify-content: space-between;
+    padding-block: 24px;
+}
+
+h1, h2, .exhibition > span {
+    font: 400 clamp(30px, 3vw, 40px)/1.2 Georgia, serif;
+}
+
+nav {
+    gap: clamp(1.25rem, 3vw, 3rem);
+    font-size: .95rem;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:focus-visible {
+    outline: 2px solid #f1d3a6;
+    outline-offset: 3px;
+}
+
+nav a, .footer-content a {
+    padding-block: .7rem;
+}
+
+nav a:hover, .footer-content a:hover, .exhibition:hover strong {
+    text-decoration: underline;
+    text-underline-offset: .3em;
+}
+
+.lang-link {
+    color: #dbc197;
+    letter-spacing: .08em;
+    font-size: .85rem;
+}
+
+.exhibition {
+    position: relative;
+    isolation: isolate;
+    justify-content: space-between;
+    min-height: 100px;
+    margin-bottom: var(--gap);
+    padding: 12px clamp(16px, 3vw, 48px);
+    color: #fffaf1;
+    background: #292521;
+}
+
+.exhibition img, .exhibition::before {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+}
+
+.exhibition::before {
+    content: "";
+    background: linear-gradient(90deg, #17120dde, #17120da8 29%, #17120d38 53%, #17120dbd 95%);
+    z-index: -1;
+}
+
+.exhibition > span { font-size: clamp(19px, 1.8vw, 26px); }
+.exhibition strong { font-weight: 500; }
+.exhibition strong span { margin-left: .5em; }
+
+.gallery-container {
+    columns: 300px;
+    column-gap: var(--gap);
+}
+
+.gallery-item {
+    display: block;
+    margin-bottom: var(--gap);
+    break-inside: avoid;
+}
+
+.gallery-item img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: opacity .3s ease;
+}
+
+.gallery-item:hover img { opacity: .9; }
+
+.no-images {
+    padding: 4rem 1rem;
+    text-align: center;
+}
+
+/* Artist and contacts */
+footer {
+    max-width: 780px;
+    margin-block: 4rem 2rem;
+    color: #cdc9c1;
+}
+
+footer h2 {
+    font-size: clamp(24px, 2.4vw, 32px);
+    color: #fffaf1;
+    margin-bottom: .35rem;
+}
+
+footer section {
+    border-top: 1px solid #484743;
+    padding-block: 2rem;
+}
+
+#about {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.artist-bio { grid-column: 1 / -1; }
+.artist-bio p + p { margin-top: 1em; }
+
+#contacts { text-align: center; }
+
+.phone {
+    display: block;
+    width: min(250px, 100%);
+    height: auto;
+    margin: 1rem auto;
+}
+
+.social-icons {
+    justify-content: center;
+    gap: 1rem;
+}
+
+.social-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #77746e;
+}
+
+.social-icon:hover { color: #fff; border-color: currentColor; }
+
+.footer-content {
+    gap: 1rem;
+    font-size: .9rem;
+}
+
+.footer-content a { margin-left: auto; color: #dbc197; }
+
+@media (max-width: 768px) {
+    .gallery-container { column-width: 200px; }
+    footer { padding-inline: .5rem; }
+}
+
+@media (max-width: 640px) {
+    header {
+        flex-direction: column;
+        padding-block: 14px 5px;
+    }
+
+    nav { font-size: .9rem; }
+
+    .exhibition {
+        min-height: 84px;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        gap: 4px;
+        font-size: .875rem;
+    }
+
+    .exhibition::before {
+        background: linear-gradient(90deg, #17120de6, #17120da6 68%, #17120d55);
+    }
+
+    .exhibition > span { font-size: clamp(.875rem, 4.3vw, 1rem); }
+
+    #about { display: block; text-align: center; }
+    .artist-bio { margin-top: 1.5rem; text-align: left; }
+    .portrait { margin-bottom: .75rem; }
+    .footer-content { flex-direction: column; text-align: center; }
+    .footer-content a { margin: 0; }
+}
+
+@media (max-width: 480px) {
+    .gallery-container { column-width: 150px; }
+}
+
+/* Lightbox */
+.lightbox {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    pointer-events: auto;
+}
+
+.lightbox.active {
+    display: flex;
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border: 1px solid white;
+    border-radius: 50%;
+    background: #222;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.gallery-item:focus-visible {
+    outline: 3px solid white;
+    outline-offset: -3px;
+}
+
+.lightbox-content {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    box-sizing: border-box;
+    pointer-events: auto;
+}
+
+.lightbox-content img {
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 4px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.lightbox-title {
+    margin-top: 8px;
+    font-size: 1rem;
+    color: #e0e0e0;
+    text-align: center;
+    max-width: 90vw;
+    word-wrap: break-word;
+}
+
+@media (max-width: 600px) {
+    .lightbox-title {
+        font-size: 0.9rem;
+    }
+}
+
+/* Disable gallery interactions when lightbox is active */
+body.lightbox-active .gallery-container {
+    pointer-events: none;
+    touch-action: none;
+}
+
+body.lightbox-active .gallery-item {
+    pointer-events: none;
+    touch-action: none;
+}
+
+/* Additional mobile protection */
+body.lightbox-active {
+    touch-action: none;
+    overflow: hidden;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+}
+
+body.lightbox-active * {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -khtml-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+}
+
+/* Allow selection only in lightbox */
+body.lightbox-active .lightbox,
+body.lightbox-active .lightbox * {
+    -webkit-touch-callout: default;
+    -webkit-user-select: auto;
+    -khtml-user-select: auto;
+    -moz-user-select: auto;
+    -ms-user-select: auto;
+    user-select: auto;
+}
