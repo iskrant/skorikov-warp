@@ -35,21 +35,44 @@
 </head>
 <body>
     <noscript><div><img src="https://mc.yandex.ru/watch/101486023" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
-    <header>
-        {{/* Переключатель языков */}}
-        <div class="language-switcher">
+    <header id="gallery" tabindex="-1">
+        <h1>{{ i18n "artist_short" }}</h1>
+        <nav>
+            <a href="#about">{{ i18n "about" }}</a>
+            <a href="#contacts">{{ i18n "contacts" }}</a>
             {{ range .Translations }}
-                <a href="{{ .RelPermalink }}" hreflang="{{ .Language.LanguageCode }}" class="lang-link">{{ .Language.LanguageName }}</a>
+                <a class="lang-link" href="{{ .RelPermalink }}" hreflang="{{ .Language.LanguageCode }}" lang="{{ .Lang }}" aria-label="{{ .Language.LanguageName }}">{{ upper .Lang }}</a>
             {{ end }}
-        </div>
+        </nav>
+    </header>
 
-        <div class="qr-code-center">
-            <img src="{{ "images/avatar.png" | relURL }}" alt="{{ .Site.Params.artist_name }}">
-        </div>
-        <div class="artist-info">
-            <h1>{{ .Site.Params.artist_name }}</h1>
-            <p>{{ .Site.Params.artist_title }}</p>
-            <p>{{ .Site.Params.artist_desk }}</p>
+    <main>
+        {{ if and (fileExists "static/exhibitions/2026-10/index.html") (fileExists "static/exhibitions/2026-10/preview.jpg") }}
+        <a class="exhibition" href="{{ "exhibitions/2026-10/" | relURL }}{{ if eq .Site.Language.Lang "en" }}?lang=en{{ end }}">
+            <img src="{{ "exhibitions/2026-10/preview.jpg" | relURL }}" width="1800" height="450" alt="">
+            <span>{{ i18n "exhibition_date" }}</span>
+            <strong>{{ i18n "exhibition_enter" }} <span aria-hidden="true">→</span></strong>
+        </a>
+        {{ end }}
+        {{ block "main" . }}{{ end }}
+    </main>
+
+    <footer>
+        <section id="about" tabindex="-1">
+            <img class="portrait" src="{{ "images/avatar.png" | relURL }}" width="120" height="120" loading="lazy" alt="{{ .Site.Params.artist_name }}">
+            <div>
+                <h2>{{ .Site.Params.artist_name }}</h2>
+                <p>{{ .Site.Params.artist_title }} · {{ .Site.Params.artist_desk }}</p>
+            </div>
+            <div class="artist-bio">
+                {{ range split (i18n "artist_bio") "\n\n" }}
+                    <p>{{ . }}</p>
+                {{ end }}
+            </div>
+        </section>
+        <section id="contacts" tabindex="-1">
+            <h2>{{ i18n "contacts" }}</h2>
+            <img class="phone" src="{{ "images/tel.png" | relURL }}" width="550" height="52" loading="lazy" alt="{{ i18n "phone_alt" }}">
             <div class="social-icons">
                 <a href="{{ .Site.Params.vk }}" target="_blank" title="{{ i18n "vk_title" }}" class="social-icon vk-icon">
                     <span style="font-weight: bold; font-size: 14px;">Vk</span>
@@ -70,35 +93,14 @@
                     </svg>
                 </a>
             </div>
-        </div>
-        <div class="phone-icon-bottom">
-            <img src="{{ "images/tel.png" | relURL }}" alt="{{ i18n "phone_alt" }}">
-        </div>
-    </header>
-
-    <main>
-        {{ if and (fileExists "static/exhibitions/2026-10/index.html") (fileExists "static/exhibitions/2026-10/preview.jpg") }}
-        <a class="exhibition" href="{{ "exhibitions/2026-10/" | relURL }}{{ if eq .Site.Language.Lang "en" }}?lang=en{{ end }}">
-            <img src="{{ "exhibitions/2026-10/preview.jpg" | relURL }}" width="1800" height="450" alt="">
-            <span>{{ i18n "exhibition_date" }}</span>
-            <strong>{{ i18n "exhibition_enter" }} <span aria-hidden="true">→</span></strong>
-        </a>
-        {{ end }}
-        {{ block "main" . }}{{ end }}
-    </main>
-
-    <footer>
+        </section>
         <div class="footer-content">
-            <div class="brush-icon">
-                <img src="{{ "images/brush.png" | relURL }}" alt="{{ i18n "brush_alt" }}">
-            </div>
-            <div class="footer-text">
-                <p>&copy; {{ now.Format "2006" }} {{ .Site.Params.artist_name }}</p>
+            <img src="{{ "images/brush.png" | relURL }}" width="40" height="60" loading="lazy" alt="">
+            <div>
                 <p>{{ i18n "footer_art_eternal" }}</p>
+                <p>&copy; {{ now.Format "2006" }} {{ .Site.Params.artist_name }}</p>
             </div>
-        </div>
-        <div class="artist-bio">
-            <p>{{ i18n "artist_bio" }}</p>
+            <a href="#gallery">{{ i18n "back_gallery" }} <span aria-hidden="true">↑</span></a>
         </div>
     </footer>
 

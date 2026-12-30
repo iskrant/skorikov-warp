@@ -59,3 +59,15 @@ other = "Персональная выставка · Октябрь 2026"
 
 [exhibition_enter]
 other = "Войти в 3D-выставку"
+
+[artist_short]
+other = "Игорь Скориков"
+
+[about]
+other = "Об авторе"
+
+[contacts]
+other = "Контакты"
+
+[back_gallery]
+other = "К галерее"

@@ -59,3 +59,15 @@ other = "Solo exhibition · October 2026"
 
 [exhibition_enter]
 other = "Enter the 3D exhibition"
+
+[artist_short]
+other = "Igor Skorikov"
+
+[about]
+other = "About the artist"
+
+[contacts]
+other = "Contact"
+
+[back_gallery]
+other = "Back to gallery"

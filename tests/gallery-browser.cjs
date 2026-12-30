@@ -169,13 +169,41 @@ const assert = require('node:assert/strict');
         await plainPage.route('**/mc.yandex.ru/**', route => route.abort());
         for (const url of [base, en]) {
             await plainPage.goto(url.href);
+            assert.equal(await plainPage.locator('h1').textContent(), url === base ? 'Игорь Скориков' : 'Igor Skorikov');
+            assert.equal(await plainPage.locator('.lang-link').textContent(), url === base ? 'EN' : 'RU');
+            assert.equal(await plainPage.locator('footer img:not([loading="lazy"])').count(), 0);
+            assert.ok(await plainPage.locator('.artist-bio p').count() > 1);
+            for (const width of [320, 390, 768, 1366, 1440]) {
+                await plainPage.setViewportSize({ width, height: 768 });
+                const layout = await plainPage.evaluate(() => {
+                    const cards = [...document.querySelectorAll('.gallery-item img')].map(img => img.getBoundingClientRect());
+                    return {
+                        width: document.documentElement.scrollWidth,
+                        top: cards[0].top,
+                        visible: cards.filter(card => card.bottom <= innerHeight).length,
+                        banner: document.querySelector('.exhibition')?.offsetHeight,
+                    };
+                });
+                assert.equal(layout.width, width);
+                assert.ok(layout.top <= 220);
+                if (width === 1366) assert.ok(layout.visible >= 4);
+                if (layout.banner) {
+                    const [min, max] = width <= 640 ? [72, 90] : [90, 110];
+                    assert.ok(layout.banner >= min && layout.banner <= max);
+                }
+            }
+            for (const id of ['about', 'gallery', 'contacts', 'gallery']) {
+                await plainPage.locator(`a[href="#${id}"]`).click();
+                await plainPage.waitForURL(url.href + '#' + id);
+                assert.ok(await plainPage.locator('#' + id).evaluate(el => el.getBoundingClientRect().top < innerHeight));
+            }
             const first = plainPage.locator('.gallery-item').first();
             const href = await first.getAttribute('href');
             await first.click();
             assert.equal(new URL(plainPage.url()).pathname, href);
             await plainPage.locator('img').evaluate(img => img.decode());
         }
-        console.log('PASS full image remains accessible without JavaScript');
+        console.log('PASS responsive header, section links and full images without JavaScript');
     } finally {
         await browser.close();
     }
